@@ -3,15 +3,12 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    margin: 22px 0;
 }
-
-.ua-list-items li {
-    margin: 0 0 18px;
-    position: relative;
-    width: 100%;
+.ua-element.ua-element-list-item ul.ua-list-items {
+    padding-left: 0;
+    padding-right: 0;
+    margin-bottom: 0;
 }
-
 .ua-list-items li i {
     color: #0FC392;
     font-size: 18px;
@@ -29,8 +26,8 @@
     font-weight: 600;
     color: #21272c;
     display: inline-block;
-    line-height: 1.6;
-    padding-left: 23px;
+    line-height: 1;
+    padding-left: 25px;
     margin: 0;
 }
 
@@ -64,7 +61,6 @@
     justify-content: space-between;
     align-items: stretch;
     flex-wrap: wrap;
-    margin: 22px 0;
 }
 
 .ua-list-items li {
@@ -79,25 +75,17 @@
     font-size: 18px;
     margin: 0 5px 0 0;
     position: absolute;
-    top: 6px;
+    top: 3px;
     left:0;
     font-size: 16px;
     color:#0FC393;
 }
+.ua-list-temp-default .ua-list-items li i {
+    top: 6px;
+}
 
 div.ua-list-temp-default .ua-list-items li i {
-    padding: 0 1px;
     border-radius: 2px;
-}
-.ua-list-items li h4 {
-    font-size: 18px;
-    font-family: "Roboto",sans-serif;
-    font-weight: 600;
-    color: #21272c;
-    display: inline-block;
-    line-height: 1.6;
-    padding-left: 23px;
-    margin: 0;
 }
 
 .ua-list-items li span{
@@ -146,7 +134,7 @@ div.ua-list-temp-default .ua-list-items li i {
     padding: 12px 12px 12px 14px;
 }
 .elementor-element.ua-list-temp-temp-3 .ua-list-items li i{
-    font-size: 40px;
+    font-size: 30px;
     padding: 9px 12px;
     margin-top: 5px;
 }
@@ -194,4 +182,21 @@ div.ua-list-temp-default .ua-list-items li i {
 .elementor-element.ua-list-temp-temp-3 .ua-list-items li .list-item-inside{
     padding: 15px;
     margin: 18px 14px 23px 13px;
+}
+
+.ua-list-item-wrapper .list-item-title {
+    font-family: 'Roboto', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+}
+@media (min-width: 37.5em){
+    .ua-list-items li {
+        width: 48%;
+    }
+}
+@media (min-width: 62em){
+    .ua-list-items li {
+        width: 30.33%;
+    }
 }

@@ -43,14 +43,31 @@ class Loader {
     public function __construct() {
         
         /**
+         * Call on Plugin Init, Mean: When UltraAddons Plugin will load
+         * 
+         * All Object Calling here,
+         * Which is Mandetory on Plugin Load 
+         * 
+         * *********************************
+         * Actually first it was called by init action like following:
+         * add_action( 'init', [ $this, 'core_load_on_init' ] );
+         * 
+         * Finally we removed it and called directly
+         * *********************************** 
+         * 
+         * @since 1.0.3.4
+         */
+        $this->core_load_on_init();
+        
+        /**
          * Widget has come from Plugin/ultraaddons-elementor-lite/inc/core/widgets_array.php file
          * Controll by Widgets_Manager Object/Class
          * 
          * In that file, The Array's Each Item array formate like bellow:
          * ******************************
          * 'Button'=> [
-            'name'  => __( 'Button', 'ultraaddons' ),
-            ],
+         *   'name'  => __( 'Button', 'ultraaddons' ),
+         *   ],
          * ******************************
          * 
          * ### To that Array ####
@@ -63,7 +80,7 @@ class Loader {
          * Actually we will handle also it from database.
          * 
          * Previous Code of WidgetArray is:
-         * $widgetsArray = include ULTRA_ADDONS_DIR . 'inc/core/widgets_array.php';
+         * $widgetsArray = include ULTRA_ADDONS_DIR . 'inc/core/list/widgets-array.php';
          */
        
         $widgetsArray = Widgets_Manager::activeWidgets();
@@ -79,9 +96,6 @@ class Loader {
          * @access public
          */
         $this->widgetsArray = $widgetsArray;
-
-        //File Including on init
-        add_action( 'init', [ $this, 'include_on_init' ] );
              
         //Register and Including Base and common Class file
         add_action( 'elementor/widgets/widgets_registered', [ $this, 'register' ],1 );
@@ -95,11 +109,26 @@ class Loader {
         //Add Style for Widgets
         add_action( 'elementor/frontend/after_enqueue_styles', [ $this, 'widget_enqueue' ] );
         add_action( 'wp_enqueue_scripts', [ $this, 'wp_enqueue_scripts' ] );
+        
+        /**
+         * For Admin and FrontEnd Enqueue 
+         * 
+         * Mainly I added our font
+         * 
+         * @since 1.0.2.0
+         */
+        add_action( 'admin_enqueue_scripts', [ $this, 'icon_enqueue_scripts' ] );
+        add_action( 'wp_enqueue_scripts', [ $this, 'icon_enqueue_scripts' ] );
 
         //For Editor Screen
         add_action('elementor/editor/before_enqueue_scripts', [ $this, 'elementor_screen_style' ]);
         
+        //Mainly UltraAddons Icons font need to load in Elementor Screen.
+        add_action('elementor/editor/before_enqueue_scripts', [ $this, 'icon_enqueue_scripts' ]);
+        
     }
+
+    
 
     /**
      * Included Base Class for our All Widgets
@@ -112,8 +141,78 @@ class Loader {
         include_once $base_file;
     }
     
-    public function include_on_init(){
-        include_once ULTRA_ADDONS_DIR . 'inc/core/extentions-manager.php';
+    /**
+     * Core Class/Object init call Here.
+     * 
+     * ************************
+     * All Class/Object Method will call Here
+     * Which will Coll without any Action Actually
+     * ************************
+     * 
+     * In Future, we can handle it by any Function
+     * and based on Condition Wise.
+     * 
+     * @since 1.0.1.1
+     */
+    public function core_load_on_init(){
+        \UltraAddons\Core\Extensions_Manager::init();
+        \UltraAddons\Core\Header_Footer::init();
+        \UltraAddons\Core\Icons_Manager::init();
+        
+        /**
+         * Library Manage
+         */
+        \UltraAddons\Library\Library_Manager::init();
+        
+        /**
+         * Shortcode for Template
+         * Sample shortcode is: [UltraAddons_Template id='123']
+         * here, 123 is: POST_ID of template.
+         * Even any POST ID will be work, If installed Elementor and UltraAddons
+         * 
+         * @since 1.0.3.4
+         */
+        \UltraAddons\WP\Shortcode::init();
+        
+        /**
+         * Header Footer Post Manage
+         * 
+         * ********************************
+         * What we did here:
+         * ********************************
+         * * It will show a new menu under UltraAddons menu
+         * * Create Custom Post Type register header_footer
+         * * Change template for single post when header footer on single.php
+         * 
+         * @since 1.0.4.0
+         */
+        \UltraAddons\WP\Header_Footer_Post::init();
+
+        /**
+         * Custom Fonts Include/Change/Handle 
+         * 
+         * ***********************
+         * What we did here [Plan]
+         * ***********************
+         * 
+         * register term for font
+         * font upload feature
+         * with font variant
+         * 
+         * We will take title as Font Name
+         * 
+         * ******************************
+         * //\UltraAddons\WP\Custom_Fonts_Taxonomy::init();
+         * it was called here, but currently we called it inside 
+         * \UltraAddons\Core\Custom_Fonts_Handle::init();
+         * 
+         * updated calling @Version 1.1.0.4
+         * ******************************************
+         * 
+         * @since 1.1.0.2
+         */
+        \UltraAddons\Core\Custom_Fonts_Handle::init();
+        
     }
 
     /**
@@ -129,30 +228,72 @@ class Loader {
 
         foreach( $this->widgetsArray as $widget_key => $widget ){
             $name = $widget_key;//isset( $widget['name'] ) ? $widget['name'] : '';
-
+            
             $name = str_replace('_','-', $name);
             
             $class_name = str_replace( '-','_', $name );
             $class_name =  '\UltraAddons\Widget\\' . ucwords( $class_name, '_' );
 
 
-            $file = ULTRA_ADDONS_DIR . 'inc/widgets/'. $name . '.php';
+            /**
+             * We will register widget using auto loader
+             * 
+             * so bellow code is no need
+             * 
+             * ****************************
+             * widgets -> widget | because: in name space, available widget, not widgets
+             * ****************************
+             */
+//            $file = ULTRA_ADDONS_DIR . 'inc/widgets/'. strtolower( $name ) . '.php';
+//            $file = realpath( $file );
+//            if( is_readable( $file ) ){
+//                include_once $file;
+//            }else{
+//                $error = esc_html__( "The file ( %s ) of [%s] Class is not founded.", 'ultraaddons' );
+//                $this->errors[$widget_key] = $error;
+//                //printf( $error, $file, $name );
+//            }
 
-            if( file_exists( $file ) ){
-                include_once $file;
-            }else{
-                $error = printf( esc_html__( "The file ( %s ) of [%s] Class is not founded.", 'ultraaddons' ), $file, $name );
-                $this->errors[$widget_key] = $error;
-            }
-            
             if( $class_name && class_exists( $class_name ) ){
                 ultraaddons_elementor()->widgets_manager->register_widget_type( new $class_name() );
             }
             
+            
+            
         }
         
-      
+        
 
+    }
+
+    /**
+     * Adding JS or CSS file for Admin Area and Front End
+     * 
+     * Actually I have added our own font file for both
+     * Front AND
+     * BackEnd
+     * 
+     * ***************************
+     *         add_action( 'admin_enqueue_scripts', [ $this, 'icon_enqueue_scripts' ] );
+     *         add_action( 'wp_enqueue_scripts', [ $this, 'icon_enqueue_scripts' ] );
+     *         CALLED in constructor
+     * ***************************
+     * 
+     * @since 1.0.2.0
+     * @author Saiful
+     */
+    public function icon_enqueue_scripts( $hook_suffix ){
+        //var_dump($hook_suffix);
+        /**
+         * UltrAddons font added
+         * Enqueue here ultraaddons-icon font
+         * Location is: assets/icons/font
+         */
+
+        $handle = 'ultraaddons-icon-font';
+        $src = ULTRA_ADDONS_ASSETS . 'icons/ultraaddons/css/ultraaddons.css';
+        wp_register_style( $handle, $src );//, $deps, $ver, $media
+        wp_enqueue_style( $handle );
     }
 
     /**
@@ -177,7 +318,7 @@ class Loader {
      * @date Fri 15.1.2021 at Home
      */
     public function wp_enqueue_scripts(){
-
+        
         /**
          * Common CSS file for all Widgets
          * 
@@ -188,15 +329,50 @@ class Loader {
         
         
         //Naming of Args
-        $name           = 'ultraaddons-elementor-frontend';
+        $frontend_js_name           = 'ultraaddons-elementor-frontend';
         $js_file_url    = apply_filters( 'ultraaddons_elementor_frontend', ULTRA_ADDONS_ASSETS . 'js/frontend.js' );
         $dependency     =  apply_filters( 'ultraaddons_elementor_frontend_dependency', ['jquery'] );//['jquery'];
         $version        = ULTRA_ADDONS_VERSION;
         $in_footer  = true;
         
-        wp_register_script( $name, $js_file_url, $dependency, $version, $in_footer );
-        wp_enqueue_script( $name );     
+        wp_register_script( $frontend_js_name, $js_file_url, $dependency, $version, $in_footer );
+        wp_enqueue_script( $frontend_js_name );     
         
+        $ajax_url = admin_url( 'admin-ajax.php' );
+        $version = ULTRA_ADDONS_VERSION;
+        $ULTRAADDONS_DATA = array( 
+            'plugin_name'        => 'UltraAddons',
+            'plugin_type'        => ultraaddons_plugin_version(),
+            'version'            => $version,
+            'active_widgets'     => $this->widgetsArray,
+            'widgets'            => Widgets_Manager::widgets(),
+            'ajaxurl'            => $ajax_url,
+            'ajax_url'           => $ajax_url,
+            'site_url'           => site_url(),
+            );
+            if( class_exists( '\WooCommerce' ) ){
+                $ULTRAADDONS_DATA['checkout_url'] = wc_get_checkout_url();
+                $ULTRAADDONS_DATA['cart_url'] = wc_get_cart_url();
+            }
+        $ULTRAADDONS_DATA = apply_filters( 'ultraaddons_localize_data', $ULTRAADDONS_DATA );
+        wp_localize_script( $frontend_js_name, 'ULTRAADDONS_DATA', $ULTRAADDONS_DATA );
+       
+
+        //owlCarousel JS has transferred to widget/testimonial-slider.php and slider.php
+        
+        //barfiller JS has transferred to widget/skillbar.php 
+        
+        
+       //apear and count-to js has transerred to widget/counter.php
+        
+        
+        //barfiller css has transferred to widget/skillbar.php
+        
+        //Animate CSS Load
+        wp_enqueue_style('animate', ULTRA_ADDONS_ASSETS . 'vendor/css/animate.min.css' );
+        
+        //owlCarousel CSS has transferred to widget/testimonial-slider.php and slider.php
+
     }
     
     /**
@@ -231,6 +407,7 @@ class Loader {
     public function widget_enqueue() {
         
         foreach( $this->widgetsArray as $widget_key => $widget ){
+
             $name = $widget_key;//isset( $widget['name'] ) ? $widget['name'] : '';
 
             $name = str_replace('_','-', $name);
@@ -240,18 +417,35 @@ class Loader {
             $deps = ['ultraaddons-widgets-style'];
             $ver  = ULTRA_ADDONS_VERSION;
             $media= 'all';
+            
+            $src = ULTRA_ADDONS_ASSETS . 'css/widgets/' . strtolower( $name ) . '.css';
+            $css_file_dir = ULTRA_ADDONS_DIR . 'assets/css/widgets/' . strtolower( $name ) . '.css';
+            
             /**
              * CSS file load based on Element/Widget
              * 
              * we will load CSS file,
-             * If only Available JS file
              * 
              * @since 1.0.0.12
+             * 
+             * Integration with pro
+             * @since 1.0.7.27
              */
-            $src = ULTRA_ADDONS_ASSETS . 'css/widgets/' . $name . '.css';
-            $css_file_dir = ULTRA_ADDONS_DIR . 'assets/css/widgets/' . $name . '.css';
-            
-            if( is_file( $css_file_dir ) ){
+            $pass_css = false; //Actually if found CSS file in Pro folder, we will direct pass
+            if( defined( 'ULTRA_ADDONS_PRO_ASSETS' ) && isset( $widget['is_pro'] ) && $widget['is_pro'] ){
+              
+                $src_pro = ULTRA_ADDONS_PRO_ASSETS . 'css/widgets/' . strtolower( $name ) . '.css';
+                $css_file_dir_pro = ULTRA_ADDONS_PRO_DIR . 'assets/css/widgets/' . strtolower( $name ) . '.css';
+
+                if( is_file( $css_file_dir_pro ) ){
+                    //Direct pass as we founded it in Pro folder
+                    $pass_css = true;
+                    $src = $src_pro;
+                    $css_file_dir = $css_file_dir_pro;
+                }
+            }
+
+            if( $pass_css || is_file( $css_file_dir ) ){ //$pass_css - If true, we will not check again file exist
                  wp_register_style( $handle, $src, $deps, $ver, $media );
                  wp_enqueue_style( $handle );
             }
@@ -290,10 +484,19 @@ class Loader {
     public function add_categories( $elements_manager ) {
         $elements_manager->add_category('ultraaddons', 
                 [
-                    'title'     => __( 'Addons - UltraAddons', 'ultraaddons' ), 
-                    'icon'      => 'fa fa-chat'
+                    'title'     => esc_html__( 'UltraAddons', 'ultraaddons' ), 
+                    'icon'      => 'uicon-ultraaddons'
                 ]
         );
+        
+        $elements_manager->add_category('ultraaddons-wc', 
+                [
+                    'title'     => esc_html__( 'Ultra WooCommerce', 'ultraaddons' ), 
+                    'icon'      => 'uicon-ultraaddons'
+                ]
+        );
+        
+        
     }
 
 

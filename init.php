@@ -1,59 +1,68 @@
 <?php
 /**
  * Plugin Name: Addons - UltraAddons Elementor Lite
- * Plugin URI: https://ultraelementor.com/
- * Description: This is Elementor Addons Plugin. This is Elementor Addons Plugin. This is Elementor Addons Plugin.
- * Version: 1.0.0
- * Author: codersaiful
- * Author URI: https://ultraelementor.com/
- * License: GPLv2
- * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Plugin URI: https://ultraaddons.com/
+ * Description: Elementor Addons Plugin. Build your desired page just few click. Easy to use and useable for any theme and plugin. Available many filter.
+ * Version: 1.1.0
+ * Author: CodeAstrology
+ * Author URI: https://profiles.wordpress.org/codersaiful/#content-plugins
+ * License: GPL3+
+ * License URI: http://www.gnu.org/licenses/gpl.html
  * Text Domain: ultraaddons
  * Domain Path: /languages/
+ * 
+ * Requires at least:    4.0.0
+ * Tested up to:         5.8.2
+ * WC requires at least: 3.0.0
+ * WC tested up to: 	 5.7.1
+ * Elementor tested up to: 3.4.4
+ * Elementor Pro tested up to: 5.11.0
  *
  * @package UltraAddons
+ * @category Addons
  * 
  * ********************************
  * Used Color Code:
  * #ff00b1 - light of Elementor
  * 
  * ********************************
+ * Can Used Color:
+ * #607d8b - For Elementor Screen section title background
+ * ********************************
+ * 
+ * UltraAddons Elementor Lite is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * UltraAddons Elementor Lite is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * 
  */
 
-/*
-This program is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 2
-of the License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-
-Copyright 2019 HappyMonster <http://happymonster.me>
-*/
 
 defined( 'ABSPATH' ) || die();
 
-define( 'ULTRA_ADDONS_VERSION', '1.0.0.3' );
+define( 'ULTRA_ADDONS_VERSION', '1.1.0.6' );
 define( 'ULTRA_ADDONS__FILE__', __FILE__ );
 define( 'ULTRA_ADDONS_BASE_NAME', plugin_basename( __FILE__ ) );
 define( 'ULTRA_ADDONS_DIR', plugin_dir_path( ULTRA_ADDONS__FILE__ ) );
 define( 'ULTRA_ADDONS_URL', plugin_dir_url( ULTRA_ADDONS__FILE__ ) );
 define( 'ULTRA_ADDONS_ASSETS', trailingslashit( ULTRA_ADDONS_URL . 'assets' ) );
 
-define( 'ULTRA_ADDONS_WIDGET_HELP_ULR', trailingslashit( 'https://example.com/widgets/' ) );
+define( 'ULTRA_ADDONS_WIDGET_HELP_ULR', trailingslashit( 'https://ultraaddons.com/docs/' ) );
 
 define( 'ULTRA_ADDONS_MINIMUM_ELEMENTOR_VERSION', '2.5.0' );
 define( 'ULTRA_ADDONS_MINIMUM_PHP_VERSION', '5.4' );
 
+
 $ultraaddons_capability = apply_filters( 'ultraaddons_capability', 'manage_ultraaddons' );
 define( 'ULTRA_ADDONS_CAPABILITY', $ultraaddons_capability );
+
+
 
 /**
  * Main ULTRA_ADDONS Addons Class
@@ -80,7 +89,7 @@ final class UltraAddons {
 	 *
 	 * @var string The plugin version.
 	 */
-	const VERSION = '1.0.0';
+	const VERSION = ULTRA_ADDONS_VERSION;
 
 	/**
 	 * Minimum Elementor Version
@@ -178,13 +187,26 @@ final class UltraAddons {
 	 * @access public
 	 */
 	public function init() {
+                /**
+                 * Mainly for check UltraAddons Installed or now.
+                 * 
+                 * If any user want to make a theme by our plugin,
+                 * He/she can check our plugin activation statys
+                 * by did_action( 'ultraaddons_init' )
+                 */
+                do_action( 'ultraaddons_init' );
+                /**
+                 * Auto Loader
+                 * finally activated and running now.
+                 * 
+                 * @since 1.0.1.0
+                 */
+                 include_once ULTRA_ADDONS_DIR . 'autoloader.php';
+            
             
                 //Including Function File. It will stay at the Top of the File
                 include_once ULTRA_ADDONS_DIR . 'inc/functions.php';
-                //Handleling Widgets
-                include_once ULTRA_ADDONS_DIR . 'inc/core/widgets-manager.php';
-                
-                add_action('admin_enqueue_scripts', [$this,'admin_style']);
+
                 
 		// Check if Elementor installed and activated
 		if ( ! did_action( 'elementor/loaded' ) ) {
@@ -204,12 +226,21 @@ final class UltraAddons {
 			return;
 		}
 
+                
+                /**
+                 * SDK Integration
+                 * Actually added first time @since 1.0.5.1
+                 * 
+                 * @since 1.0.7.15
+                 */
+                //include_once ULTRA_ADDONS_DIR . 'inc/sdk/integration.php'; //Integration has removed
+                
+                
                 if( is_admin() ){
                     
                     include_once ULTRA_ADDONS_DIR . 'admin/admin-handle.php';
                 }
                 
-                //var_dump(ultraaddons_elementor());
                 
                 
                 //Elementor Widget and script Loader
@@ -234,12 +265,13 @@ final class UltraAddons {
 
 		$message = sprintf(
 			/* translators: 1: Plugin name 2: Elementor */
-			esc_html__( '"%1$s" requires "%2$s" to be installed and activated.', 'ultra-elementor' ),
-			'<strong>' . esc_html__( 'Ultra Elementor Addons', 'ultra-elementor' ) . '</strong>',
-			'<strong>' . esc_html__( 'Elementor', 'ultra-elementor' ) . '</strong>'
+			esc_html__( '%1$s requires %2$s to be installed and activated.%3$s', 'ultraaddons' ),
+			'<strong>' . esc_html__( 'UltraAddons Elementor Lite', 'ultraaddons' ) . '</strong>',
+			'<strong><a href="https://wordpress.org/plugins/elementor/" target="_blank">' . esc_html__( 'Elementor', 'ultraaddons' ) . '</a></strong>',
+			'<style>div.ultraaddons-notice-error-elementor{background:#e5e5e5;color:#607d8b}div.ultraaddons-notice-error-elementor>p{font-size:22px}div.ultraaddons-notice-error-elementor>p>strong{color:#9c27b0;font-weight:700}</style>'
 		);
 
-		printf( '<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message );
+		printf( '<div class="notice notice-error ultraaddons-notice-error-elementor"><p>%1$s</p></div>', $message );
 
 	}
 
@@ -258,13 +290,13 @@ final class UltraAddons {
 
 		$message = sprintf(
 			/* translators: 1: Plugin name 2: Elementor 3: Required Elementor version */
-			esc_html__( '"%1$s" requires "%2$s" version %3$s or greater.', 'ultra-elementor' ),
-			'<strong>' . esc_html__( 'Ultra Elementor Addons', 'ultra-elementor' ) . '</strong>',
-			'<strong>' . esc_html__( 'Elementor', 'ultra-elementor' ) . '</strong>',
+			esc_html__( '"%1$s" requires "%2$s" version %3$s or greater.', 'ultraaddons' ),
+			'<strong>' . esc_html__( 'UltraAddons Elementor Lite', 'ultraaddons' ) . '</strong>',
+			'<strong>' . esc_html__( 'Elementor', 'ultraaddons' ) . '</strong>',
 			 self::MINIMUM_ELEMENTOR_VERSION
 		);
 
-		printf( '<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message );
+		printf( '<div class="notice notice-error"><p>%1$s</p></div>', $message );
 
 	}
 
@@ -283,19 +315,15 @@ final class UltraAddons {
 
 		$message = sprintf(
 			/* translators: 1: Plugin name 2: PHP 3: Required PHP version */
-			esc_html__( '"%1$s" requires "%2$s" version %3$s or greater.', 'ultra-elementor' ),
-			'<strong>' . esc_html__( 'Ultra Elementor Addons', 'ultra-elementor' ) . '</strong>',
-			'<strong>' . esc_html__( 'PHP', 'ultra-elementor' ) . '</strong>',
+			esc_html__( '"%1$s" requires "%2$s" version %3$s or greater.', 'ultraaddons' ),
+			'<strong>' . esc_html__( 'UltraAddons Elementor Lite', 'ultraaddons' ) . '</strong>',
+			'<strong>' . esc_html__( 'PHP', 'ultraaddons' ) . '</strong>',
 			 self::MINIMUM_PHP_VERSION
 		);
 
 		printf( '<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message );
 
 	}
-
-        public function admin_style() {
-            
-        }
         
 }
 
@@ -320,4 +348,10 @@ function ultraaddons_elementor_activation(){
      */
     $role = get_role( 'administrator' );
     $role->add_cap( ULTRA_ADDONS_CAPABILITY );
+    
+    $cpt_support = get_option( 'elementor_cpt_support', [ 'page', 'post' ] );
+    if( is_array($cpt_support) ){
+        $cpt_support['header_footer'] = 'header_footer';
+        update_option( 'elementor_cpt_support', $cpt_support);
+    }
 }

@@ -44,7 +44,7 @@ class Widgets_Manager{
      *
      * @var type Key of get_options()
      */
-    public static $disabled_widgets_key = 'ultraaddons_disabled_widgets';
+    public static $disabled_items_key = 'ultraaddons_disabled_widgets';
 
     
     /**
@@ -64,7 +64,7 @@ class Widgets_Manager{
         /**
          * File of Widgets Array
          */
-        $file = ULTRA_ADDONS_DIR . 'inc/core/widgets_array.php';
+        $file = ULTRA_ADDONS_DIR . 'inc/core/list/widgets-array.php';
         
         if( ! is_file( $file ) ){
             return [];
@@ -78,9 +78,32 @@ class Widgets_Manager{
     }
     
     /**
+     * Getting Single Widget args Details
+     * of Widget Array list
+     * 
+     * @param type $widgetKey
+     * @return boolean
+     */
+    public static function getWidget( $widgetKey = false ){
+        if( ! $widgetKey ) return false;
+        
+        $widgets = self::widgets();
+        return isset( $widgets[$widgetKey] ) ? $widgets[$widgetKey] : false;
+    }
+
+    /**
+     * 
      * getting Array of Active Widget
+     * 
      * Based on Disabled array's keys.
+     * Based on Pro/Free Version.
+     * 
+     * If Activate pro and and not in disble list,
+     * Then user will get that widget in FrontEnd
+     * 
      * Such: [ 'Button','Advance_Heading' ];
+     * 
+     * ** Based on free/pro version - has done at v1.0.7.17
      * 
      * @since 1.0.0.5
      * @access public
@@ -88,14 +111,62 @@ class Widgets_Manager{
      * @return Array
      */
     public static function activeWidgets(){
-        $active_widget = [];
-        foreach( self::widgets() as $widget_key => $widgets ){
-            if( ! in_array( $widget_key, self::disableWidgetKeys() ) ){
-               $active_widget[$widget_key] = $widgets; 
+        //var_dump(Widgets_Manager::getWidget('Advance_Heading'));
+        $widgets = self::widgets();
+        $active_widgets = [];
+        foreach( $widgets as $widget_key => $widget ){
+            $is_pro = isset( $widget['is_pro'] ) ? $widget['is_pro'] : false;
+            if( ! in_array( $widget_key, self::disableWidgetKeys() ) && ( ! $is_pro || ultraaddons_is_pro() ) ){
+               $active_widgets[$widget_key] = $widget; 
             }
         }
-        return $active_widget;
+        return apply_filters( 'ultraaddons/widgets/active', $active_widgets );//$active_widgets;
     }
+    
+    /**
+     * Get Pro Widget from whole Widget List
+     * 
+     * @since 1.0.9.3
+     * 
+     * @return Array|Null
+     */
+    public static function get_pro_widgets(){
+        
+        $widgets = self::widgets();
+        $pro_widgets = [];
+        foreach( $widgets as $widget_key => $widget ){
+            $is_pro = isset( $widget['is_pro'] ) ? $widget['is_pro'] : false;
+            if( $is_pro ){
+               $pro_widgets[$widget_key] = $widget; 
+            }
+        }
+        return apply_filters( 'ultraaddons/widgets/pro', $pro_widgets );//$pro_widgets;
+    }
+    
+    /**
+     * Numeric Array of Pro Widget
+     * Get Pro Widget from whole Widget List
+     * 
+     * @since 1.0.9.3
+     * 
+     * @return Array|Null
+     */
+    public static function proWidgets(){
+        
+        $widgets = self::widgets();
+        $pro_widgets = [];
+        foreach( $widgets as $widget_key => $widget ){
+            $is_pro = isset( $widget['is_pro'] ) ? $widget['is_pro'] : false;
+            if( $is_pro ){
+                
+                //Assign key in array
+                $widget['key'] = $widget_key;
+               $pro_widgets[] = $widget; 
+            }
+        }
+        return apply_filters( 'ultraaddons/widgets/proWidgets', $pro_widgets );//$pro_widgets;
+    }
+    
 
     /**
      * Getting Disabled Widgets
@@ -110,10 +181,10 @@ class Widgets_Manager{
      * @return Array Disabled Widget key's array 
      */
     public static function disableWidgetKeys(){
-        $disable_widgets = get_option( self::$disabled_widgets_key, '' );
+        $disable_widgets = get_option( self::$disabled_items_key, '' );
         
         if( is_array( $disable_widgets ) && ! empty( $disable_widgets ) ){
-            return $disable_widgets;
+            return apply_filters( 'ultraaddons/widgets/disabled', $disable_widgets );
         }
         return [];//Tested with ['Button']
     }

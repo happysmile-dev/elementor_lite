@@ -1,3 +1,11 @@
+i.ultraaddons[class^="uicon-"]:before, i.ultraaddons[class*=" uicon-"]:before{
+    font-size: 102%;
+}
+.elementor-element.elementor-element-edit-mode.elementor-element--toggle-edit-tools.elementor-widget.elementor-widget-ultraaddons-wc-categories.ua-element.ua-element-wc-categories{
+    background-color: red;
+}
+.elementor-widget-container .elementor-widget-container h2{} 
+.elementor-widget-container .elementor-widget-container p{}
 /*.elementor-edit-area {
     width: 100%;
 }*/
@@ -117,4 +125,78 @@
 
 #elementor-panel-category-ultraaddons .elementor-panel-heading {
     /*background: #e6e9ec1f;*/
+}
+/*********************************
+* ELEMENTOR SCREEN AND HELPER
+***********************************/
+i.elementor-icons-manager__tab__item__icon.uicon {
+    font-size: 25px;
+}
+
+sup.ultaaddons-pro-badge, i.ultaaddons-pro-badge {
+    background: #9cadb9;
+    color: #495258;
+    font-size: 9px;
+    text-transform: lowercase;
+    padding: 0 3px 2px 3px;
+    font-weight: 300;
+    border-radius: 4px;
+}
+/*******************************
+* Gradient Text Extention
+********************************/
+/*.ua-gradient-text.elementor-element .elementor-widget-container>*,.ua-gradient-text.elementor-element{
+    
+    background-image: linear-gradient(231deg,#8b3ac2 21%,#e91e63 60%);
+    background-color: transparent;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}*/
+
+#elementor-panel-category-ultraaddons-wc .elementor-panel-category-title {
+    font-weight: bold;
+}
+
+.elementor-element.ua-gradient-text-switch-yes .elementor-heading-title,
+.elementor-element.ua-gradient-text-switch-yes .elementor-widget-text-editor,
+.elementor-element.ua-gradient-text-switch-yes p,
+.elementor-element.ua-gradient-text-switch-yes h1,
+.elementor-element.ua-gradient-text-switch-yes h2,
+.elementor-element.ua-gradient-text-switch-yes h3,
+.elementor-element.ua-gradient-text-switch-yes h4,
+.elementor-element.ua-gradient-text-switch-yes h5,
+.elementor-element.ua-gradient-text-switch-yes h6,
+.elementor-element.ua-gradient-text-switch-yes span,
+.elementor-element.ua-gradient-text-switch-yes a,
+.elementor-element.ua-gradient-text-switch-yes strong,
+.elementor-element.ua-gradient-text-switch-yes b,
+/*.elementor-element.ua-gradient-text-switch-yes li,*/
+.elementor-element.ua-gradient-text-switch-yes .gradient-text
+{
+    background-color: transparent;
+    background-image: linear-gradient(231deg,#8b3ac2 21%,#e91e63 60%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+div#elementor-panel-category-ultraaddons-pro-placeholder .elementor-element-wrapper .elementor-element{
+  cursor: pointer;
+}
+div#elementor-panel-category-ultraaddons-pro-placeholder .elementor-element-wrapper .elementor-element .icon i.ultraaddons.ua-pro:after {
+    background: transparent;
+    font-family: 'eicons';
+    content: '\e96f';/*lock icon*/
+    content: '\e893';/*pro badge icon*/
+    right: 6px;
+    height: 25px;
+    width: 23px;
+    font-size: 13px;
+    top: 5px;
+    color: #25252547;
+}
+/*style for preset*/
+.elementor-control.elementor-control-_ua_preset_settings_title .elementor-control-content {
+    background: transparent;
+    background-image: linear-gradient( 231deg,#ffffff 21%,#dedede 60%);
+    border-bottom: 1px solid #b4bfc7;
 }
